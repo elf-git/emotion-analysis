@@ -147,7 +147,7 @@ export default function LiquidReveal({ baseSrc, revealSrc, alt = '', className =
 
   return (
     <div ref={wrapRef} className={`ml-liquid ${className}`}>
-      {/* A plain img keeps the remote hero photo out of the image optimizer */}
+      {/* A plain img so the canvas and the photo line up exactly */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="ml-liquid-base" src={baseSrc} alt={alt} fetchPriority="high" />
       <canvas ref={canvasRef} className="ml-liquid-canvas" aria-hidden="true" />

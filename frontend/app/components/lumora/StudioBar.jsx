@@ -28,7 +28,9 @@ export default function StudioBar({ activeScreen, onNavigate, apiHealth, resultE
           <button
             key={tab.id}
             type="button"
-            className={`ml-studio-tab ${activeScreen === tab.id ? 'is-active' : ''} ${tab.needsResult && !resultEmotion ? 'is-empty' : ''}`}
+            className={`ml-studio-tab ${activeScreen === tab.id ? 'is-active' : ''}`}
+            aria-label={tab.label}
+            title={tab.needsResult && !resultEmotion ? 'Run an analysis first' : undefined}
             aria-current={activeScreen === tab.id ? 'page' : undefined}
             onClick={() => onNavigate(tab.id)}
           >

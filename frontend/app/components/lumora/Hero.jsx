@@ -5,8 +5,10 @@ import { scrollToTarget } from '../../lib/scroll';
 import LiquidReveal from './LiquidReveal';
 import { Eyebrow, LineReveal, PillButton, useReady } from './ui';
 
-const HERO_BASE = 'https://api.getlayers.ai/storage/v1/object/public/public/assets/lumora-e8b711fc68/hero/after.jpg';
-const HERO_REVEAL = 'https://api.getlayers.ai/storage/v1/object/public/public/assets/lumora-e8b711fc68/hero/before.jpg';
+// Same person, same pose: neutral on top, the smile shows where the pointer passes.
+// Photos by Pavel Danilyuk on Pexels, see public/hero/CREDITS.md.
+const HERO_BASE = '/hero/neutral.jpg';
+const HERO_REVEAL = '/hero/joy.jpg';
 
 const MODALITIES = [
   {
@@ -92,10 +94,9 @@ export default function Hero({ onNavigate, apiHealth }) {
         className="ml-hero-media"
         baseSrc={HERO_BASE}
         revealSrc={HERO_REVEAL}
-        alt="Portrait in soft gray light; moving the pointer reveals the same person lit in warm amber"
+        alt="A young man with curly hair looks at the camera with a neutral face; moving the pointer reveals him smiling"
       />
       <div className="ml-hero-vignette" aria-hidden="true" />
-      <div className="ml-hero-watermark" aria-hidden="true">MOODLENS</div>
 
       <div className="ml-shell ml-hero-grid">
         <div className="ml-hero-copy">
@@ -124,6 +125,9 @@ export default function Hero({ onNavigate, apiHealth }) {
           </div>
         </div>
       </div>
+
+      {/* Sits between the content and the status bar, so it never runs under buttons */}
+      <div className="ml-hero-watermark" aria-hidden="true"><span>MOODLENS</span></div>
 
       <div className="ml-shell ml-hero-bar ml-hero-rise">
         <span className={`ml-status is-${status.tone}`}><i aria-hidden="true" />{status.label}</span>

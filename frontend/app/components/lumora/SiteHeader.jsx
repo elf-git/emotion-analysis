@@ -111,7 +111,9 @@ export default function SiteHeader({ activeScreen, onNavigate, hasResult, overHe
                 <button
                   key={link.id}
                   type="button"
-                  className={`ml-header-link ${current ? 'is-current' : ''} ${link.needsResult && !hasResult ? 'is-muted' : ''}`}
+                  className={`ml-header-link ${current ? 'is-current' : ''}`}
+                  aria-label={link.label}
+                  title={link.needsResult && !hasResult ? 'Run an analysis first' : undefined}
                   aria-current={current ? 'page' : undefined}
                   onClick={() => onNavigate(link.id)}
                 >
