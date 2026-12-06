@@ -636,7 +636,6 @@ html.scroll-locked {
   inset: 0;
 }
 .ml-liquid {
-  top: 4rem;
   z-index: -2;
 }
 .ml-liquid-base {

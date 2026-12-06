@@ -7,12 +7,25 @@ const DECAY = 0.016;
 const MAX_STEPS = 60;
 const IDLE_CLEAR_FRAMES = 120;
 
-// Size and offset that make an image cover a box, like object-fit: cover
-function coverRect(imgW, imgH, boxW, boxH) {
+const KEYWORDS = { left: 0, top: 0, center: 0.5, right: 1, bottom: 1 };
+
+// Reads the base img's object-position (computed as e.g. "50% 0%") as 0..1 fractions
+function readPosition(img) {
+  const parts = getComputedStyle(img).objectPosition.split(/\s+/);
+  const toFraction = (value) => {
+    if (value in KEYWORDS) return KEYWORDS[value];
+    if (value && value.endsWith('%')) return parseFloat(value) / 100;
+    return 0.5;
+  };
+  return { x: toFraction(parts[0]), y: toFraction(parts[1] ?? parts[0]) };
+}
+
+// Size and offset that make an image cover a box, like object-fit: cover with that object-position
+function coverRect(imgW, imgH, boxW, boxH, position) {
   const scale = Math.max(boxW / imgW, boxH / imgH);
   const w = imgW * scale;
   const h = imgH * scale;
-  return { x: (boxW - w) / 2, y: (boxH - h) / 2, w, h };
+  return { x: (boxW - w) * position.x, y: (boxH - h) * position.y, w, h };
 }
 
 /**
@@ -22,6 +35,7 @@ function coverRect(imgW, imgH, boxW, boxH) {
 export default function LiquidReveal({ baseSrc, revealSrc, alt = '', className = '' }) {
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
+  const baseRef = useRef(null);
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -40,6 +54,7 @@ export default function LiquidReveal({ baseSrc, revealSrc, alt = '', className =
 
     let width = 0;
     let height = 0;
+    let position = { x: 0.5, y: 0.5 };
     let dpr = 1;
     let raf = 0;
     let running = false;
@@ -60,6 +75,7 @@ export default function LiquidReveal({ baseSrc, revealSrc, alt = '', className =
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (baseRef.current) position = readPosition(baseRef.current);
     };
 
     const stamp = (x, y) => {
@@ -109,7 +125,7 @@ export default function LiquidReveal({ baseSrc, revealSrc, alt = '', className =
       ctx.globalCompositeOperation = 'source-over';
       ctx.drawImage(mask, 0, 0, width, height);
       if (image.complete && image.naturalWidth) {
-        const r = coverRect(image.naturalWidth, image.naturalHeight, width, height);
+        const r = coverRect(image.naturalWidth, image.naturalHeight, width, height, position);
         ctx.globalCompositeOperation = 'source-in';
         ctx.drawImage(image, r.x, r.y, r.w, r.h);
         ctx.globalCompositeOperation = 'source-over';
@@ -136,9 +152,17 @@ export default function LiquidReveal({ baseSrc, revealSrc, alt = '', className =
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(wrap);
+    // Layout can still move after the loader and web fonts finish, so measure again then
+    let alive = true;
+    document.fonts?.ready.then(() => alive && resize());
+    const late = setTimeout(resize, 1600);
+    window.addEventListener('load', resize);
     window.addEventListener('pointermove', onMove, { passive: true });
 
     return () => {
+      alive = false;
+      clearTimeout(late);
+      window.removeEventListener('load', resize);
       cancelAnimationFrame(raf);
       observer.disconnect();
       window.removeEventListener('pointermove', onMove);
@@ -149,7 +173,7 @@ export default function LiquidReveal({ baseSrc, revealSrc, alt = '', className =
     <div ref={wrapRef} className={`ml-liquid ${className}`}>
       {/* A plain img so the canvas and the photo line up exactly */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="ml-liquid-base" src={baseSrc} alt={alt} fetchPriority="high" />
+      <img ref={baseRef} className="ml-liquid-base" src={baseSrc} alt={alt} fetchPriority="high" />
       <canvas ref={canvasRef} className="ml-liquid-canvas" aria-hidden="true" />
     </div>
   );
