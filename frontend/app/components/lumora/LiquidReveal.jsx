@@ -1,0 +1,156 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+
+const BRUSH_RADIUS = 143;
+const DECAY = 0.016;
+const MAX_STEPS = 60;
+const IDLE_CLEAR_FRAMES = 120;
+
+// Size and offset that make an image cover a box, like object-fit: cover
+function coverRect(imgW, imgH, boxW, boxH) {
+  const scale = Math.max(boxW / imgW, boxH / imgH);
+  const w = imgW * scale;
+  const h = imgH * scale;
+  return { x: (boxW - w) / 2, y: (boxH - h) / 2, w, h };
+}
+
+/**
+ * Shows the base image, and paints the revealed image wherever the pointer has just been.
+ * The trail is an alpha mask that fades a little every frame.
+ */
+export default function LiquidReveal({ baseSrc, revealSrc, alt = '', className = '' }) {
+  const wrapRef = useRef(null);
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    const canvas = canvasRef.current;
+    if (!wrap || !canvas) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (window.matchMedia('(hover: none)').matches) return undefined;
+
+    const ctx = canvas.getContext('2d');
+    const mask = document.createElement('canvas');
+    const mctx = mask.getContext('2d');
+    const image = new Image();
+    image.crossOrigin = 'anonymous';
+    image.decoding = 'async';
+    image.src = revealSrc;
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let raf = 0;
+    let running = false;
+    let idle = 0;
+    let last = null;
+    const pending = [];
+
+    const resize = () => {
+      const rect = wrap.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width;
+      height = rect.height;
+      for (const c of [canvas, mask]) {
+        c.width = Math.round(width * dpr);
+        c.height = Math.round(height * dpr);
+      }
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    const stamp = (x, y) => {
+      const g = mctx.createRadialGradient(x, y, 0, x, y, BRUSH_RADIUS);
+      g.addColorStop(0, 'rgba(0,0,0,1)');
+      g.addColorStop(0.55, 'rgba(0,0,0,0.82)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      mctx.fillStyle = g;
+      mctx.beginPath();
+      mctx.arc(x, y, BRUSH_RADIUS, 0, Math.PI * 2);
+      mctx.fill();
+    };
+
+    const frame = () => {
+      // Fade the trail. Standing still makes it fade faster, then it is wiped.
+      idle += 1;
+      if (idle > IDLE_CLEAR_FRAMES) {
+        mctx.clearRect(0, 0, width, height);
+        ctx.clearRect(0, 0, width, height);
+        running = false;
+        last = null;
+        return;
+      }
+      const fade = DECAY + Math.min(idle * 0.004, 0.5);
+      mctx.globalCompositeOperation = 'destination-out';
+      mctx.fillStyle = `rgba(0,0,0,${fade})`;
+      mctx.fillRect(0, 0, width, height);
+      mctx.globalCompositeOperation = 'source-over';
+
+      // Fill the gap between pointer samples so fast moves leave a solid stroke
+      while (pending.length) {
+        const point = pending.shift();
+        if (last) {
+          const dx = point.x - last.x;
+          const dy = point.y - last.y;
+          const dist = Math.hypot(dx, dy);
+          const step = Math.max(BRUSH_RADIUS * 0.3, 1);
+          const steps = Math.min(Math.ceil(dist / step), MAX_STEPS);
+          for (let i = 1; i <= steps; i += 1) stamp(last.x + (dx * i) / steps, last.y + (dy * i) / steps);
+        } else {
+          stamp(point.x, point.y);
+        }
+        last = point;
+      }
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.drawImage(mask, 0, 0, width, height);
+      if (image.complete && image.naturalWidth) {
+        const r = coverRect(image.naturalWidth, image.naturalHeight, width, height);
+        ctx.globalCompositeOperation = 'source-in';
+        ctx.drawImage(image, r.x, r.y, r.w, r.h);
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      raf = requestAnimationFrame(frame);
+    };
+
+    const onMove = (event) => {
+      const rect = wrap.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
+        last = null;
+        return;
+      }
+      pending.push({ x, y });
+      idle = 0;
+      if (!running) {
+        running = true;
+        raf = requestAnimationFrame(frame);
+      }
+    };
+
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(wrap);
+    window.addEventListener('pointermove', onMove, { passive: true });
+
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+      window.removeEventListener('pointermove', onMove);
+    };
+  }, [revealSrc]);
+
+  return (
+    <div ref={wrapRef} className={`ml-liquid ${className}`}>
+      {/* A plain img keeps the remote hero photo out of the image optimizer */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="ml-liquid-base" src={baseSrc} alt={alt} fetchPriority="high" />
+      <canvas ref={canvasRef} className="ml-liquid-canvas" aria-hidden="true" />
+    </div>
+  );
+}

@@ -49,7 +49,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
 logger = logging.getLogger(__name__)
 
 app = FastAPI(
-    title="Multimodal Emotion Recognition & Communication Analysis API",
+    title="MoodLens API - Multimodal Emotion Recognition & Communication Analysis",
     description="Explainable Multimodal Emotion AI for Conversational Audio, Visual & Linguistic Dynamics (MELD Benchmark)",
     version="1.0.0",
 )

@@ -14,7 +14,7 @@ def main():
     frontend_dir = os.path.join(root_dir, "frontend")
 
     print("=" * 70)
-    print(" Multimodal Emotion Recognition & Communication Analysis Platform ")
+    print(" MoodLens - Multimodal Emotion Recognition Platform ")
     print("=" * 70)
     print(" Starting FastAPI backend at http://127.0.0.1:8000 ...")
     print(" Starting Next.js frontend at http://localhost:3000 ...")

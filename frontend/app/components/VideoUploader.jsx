@@ -300,7 +300,7 @@ export default function VideoUploader({
                 id="cinema-translate-toggle"
                 checked={translate}
                 onChange={(e) => setTranslate(e.target.checked)}
-                style={{ width: '15px', height: '15px', accentColor: '#f2efe8', cursor: 'pointer' }}
+                style={{ width: '15px', height: '15px', accentColor: 'var(--accent)', cursor: 'pointer' }}
               />
               <label htmlFor="cinema-translate-toggle" style={{ fontSize: '0.84rem', color: 'var(--text-primary)', cursor: 'pointer' }}>
                 Translate to English

@@ -187,7 +187,7 @@ export default function EvaluationReport({ benchmarkData }) {
                           style={{
                             padding: '6px',
                             textAlign: 'center',
-                            background: isDiag ? 'rgba(255, 255, 255, 0.12)' : 'transparent',
+                            background: isDiag ? 'rgba(177, 95, 44, 0.12)' : 'transparent',
                             color: isDiag ? 'var(--text-primary)' : 'var(--text-muted)',
                             fontWeight: isDiag ? '600' : '400',
                             borderRadius: '2px',

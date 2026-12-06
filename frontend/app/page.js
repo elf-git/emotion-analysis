@@ -1,9 +1,15 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { MOTION_OK, ScrollTrigger, gsap, useGSAP } from './lib/gsap';
-import Navigation from './components/Navigation';
-import LandingHero from './components/LandingHero';
+import { destroyLenis, getLenis, scrollToTarget, startLenis } from './lib/scroll';
+import PageLoader from './components/lumora/PageLoader';
+import SiteHeader from './components/lumora/SiteHeader';
+import SiteFooter from './components/lumora/SiteFooter';
+import StudioBar from './components/lumora/StudioBar';
+import Hero from './components/lumora/Hero';
+import { About, Band, FeatureCards, Library, ServiceRows, StatsPanel } from './components/lumora/Sections';
+import { ReadyContext } from './components/lumora/ui';
 import SceneDiscovery from './components/SceneDiscovery';
 import VideoUploader from './components/VideoUploader';
 import SceneDashboard from './components/SceneDashboard';
@@ -12,7 +18,7 @@ import ExplainabilitySuite from './components/ExplainabilitySuite';
 import MultilingualTranscript from './components/MultilingualTranscript';
 import EvaluationReport from './components/EvaluationReport';
 
-const HISTORY_KEY = 'cinemaai.history.v1';
+const HISTORY_KEY = 'cinemaai.history.v1'; // Old key kept so saved history survives the rename
 const MAX_HISTORY = 12;
 
 // Keeps only what the home page cards need from a full analysis
@@ -641,6 +647,34 @@ const CURATED_SCENE_ANALYSES = {
 
 export default function Home() {
   const [activeScreen, setActiveScreen] = useState('landing');
+  const [ready, setReady] = useState(false);
+  const [pendingAnchor, setPendingAnchor] = useState(null);
+  const markReady = useCallback(() => setReady(true), []);
+
+  // Smooth scrolling for the whole page
+  useEffect(() => {
+    startLenis();
+    return () => destroyLenis();
+  }, []);
+
+  // Header and footer links can point at a section of the home page
+  const navigate = useCallback((target) => {
+    if (target === 'about' || target === 'how') {
+      setActiveScreen('landing');
+      setPendingAnchor(target);
+      return;
+    }
+    setActiveScreen(target);
+  }, []);
+
+  useEffect(() => {
+    if (!pendingAnchor || activeScreen !== 'landing') return undefined;
+    const id = setTimeout(() => {
+      scrollToTarget(`#${pendingAnchor}`, { offset: -80 });
+      setPendingAnchor(null);
+    }, 120);
+    return () => clearTimeout(id);
+  }, [pendingAnchor, activeScreen]);
   const [apiHealth, setApiHealth] = useState({ status: 'connecting', models_loaded: false });
   const [errorMessage, setErrorMessage] = useState(null);
 
@@ -704,6 +738,7 @@ export default function Home() {
   useGSAP(
     () => {
       window.scrollTo(0, 0);
+      getLenis()?.scrollTo(0, { immediate: true, force: true });
       if (isFirstScreen.current) {
         isFirstScreen.current = false;
         return undefined;
@@ -1031,16 +1066,29 @@ export default function Home() {
     }
   };
 
+  const isHome = activeScreen === 'landing';
+  const resultEmotion = clipResult?.scene_summary?.dominant_emotion;
+
   return (
-    <div className="app-shell">
-      <Navigation
+    <ReadyContext.Provider value={ready}>
+    <div className={`app-shell ${isHome ? 'is-home' : 'is-studio'}`}>
+      <PageLoader onReady={markReady} />
+      <SiteHeader
         activeScreen={activeScreen}
-        setActiveScreen={setActiveScreen}
-        apiHealth={apiHealth}
-        resultEmotion={clipResult?.scene_summary?.dominant_emotion}
+        onNavigate={navigate}
+        hasResult={Boolean(clipResult)}
+        overHero={isHome}
       />
 
-      <main ref={mainRef} className={`app-content ${activeScreen === 'landing' ? 'is-home' : ''}`}>
+      <main ref={mainRef} className={`app-content ${isHome ? 'is-home' : 'ml-shell is-studio'}`}>
+      {!isHome && (
+        <StudioBar
+          activeScreen={activeScreen}
+          onNavigate={navigate}
+          apiHealth={apiHealth}
+          resultEmotion={resultEmotion}
+        />
+      )}
 
       {/* Global Error Notification */}
       {errorMessage && (
@@ -1053,14 +1101,21 @@ export default function Home() {
       {/* ========================================================= */}
       {/* SCREEN 1: LANDING OVERVIEW                                */}
       {/* ========================================================= */}
-      {activeScreen === 'landing' && (
-        <LandingHero
-          onNavigate={(screen) => setActiveScreen(screen)}
-          history={history}
-          scenes={featuredScenes}
-          onOpenHistory={handleOpenHistory}
-          onOpenScene={handleOpenScene}
-        />
+      {isHome && (
+        <>
+          <Hero onNavigate={navigate} apiHealth={apiHealth} />
+          <About />
+          <Band />
+          <FeatureCards onNavigate={navigate} onLoadDemo={handleLoadDemo} />
+          <ServiceRows onNavigate={navigate} hasResult={Boolean(clipResult)} />
+          <StatsPanel />
+          <Library
+            history={history}
+            scenes={featuredScenes}
+            onOpenHistory={handleOpenHistory}
+            onOpenScene={handleOpenScene}
+          />
+        </>
       )}
 
       {/* ========================================================= */}
@@ -1170,6 +1225,8 @@ export default function Home() {
         <EvaluationReport benchmarkData={benchmarkData} />
       )}
       </main>
+      <SiteFooter onNavigate={navigate} />
     </div>
+    </ReadyContext.Provider>
   );
 }

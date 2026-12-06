@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { startScroll, stopScroll } from '../lib/scroll';
 import ProgressBar from './ProgressBar';
 
 export default function SceneDiscovery({
@@ -19,6 +20,13 @@ export default function SceneDiscovery({
   const [language, setLanguage] = useState('all');
   const [emotion, setEmotion] = useState('all');
   const [activeIframeScene, setActiveIframeScene] = useState(null);
+
+  // Page scrolling pauses while the preview is open
+  useEffect(() => {
+    if (!activeIframeScene) return undefined;
+    stopScroll('scene-preview');
+    return () => startScroll('scene-preview');
+  }, [activeIframeScene]);
 
   const handleSubmit = (e) => {
     if (e) e.preventDefault();
@@ -219,7 +227,7 @@ export default function SceneDiscovery({
                       bottom: '6px',
                       right: '6px',
                       background: 'rgba(0, 0, 0, 0.85)',
-                      color: 'var(--text-primary)',
+                      color: '#ffffff',
                       fontSize: '0.7rem',
                       fontWeight: '600',
                       padding: '2px 6px',
