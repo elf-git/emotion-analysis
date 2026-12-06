@@ -670,7 +670,7 @@ export default function Home() {
   useEffect(() => {
     if (!pendingAnchor || activeScreen !== 'landing') return undefined;
     const id = setTimeout(() => {
-      scrollToTarget(`#${pendingAnchor}`, { offset: -80 });
+      scrollToTarget(`#${pendingAnchor}`);
       setPendingAnchor(null);
     }, 120);
     return () => clearTimeout(id);

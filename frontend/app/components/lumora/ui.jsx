@@ -6,22 +6,26 @@ import { Fragment, createContext, useContext, useEffect, useRef, useState } from
 export const ReadyContext = createContext(false);
 export const useReady = () => useContext(ReadyContext);
 
-export const SPARK_PATH =
-  'M24 2c2.2 13.8 7.9 19.6 22 22-14.1 2.4-19.8 8.2-22 22-2.2-13.8-7.9-19.6-22-22 14.1-2.4 19.8-8.2 22-22Z';
-
-export function SparkMark({ className = '', size, color = 'currentColor', title }) {
+// The MoodLens mark: a lens ring with a smile inside, and a focus dot where the ring opens.
+// Drawn with strokes in currentColor, so it reads at 16px and scales to a watermark.
+export function LogoMark({ className = '', size, color = 'currentColor', title }) {
   return (
     <svg
       className={className}
-      viewBox="0 0 48 48"
+      viewBox="0 0 24 24"
       width={size}
       height={size}
-      fill={color}
+      fill="none"
+      stroke={color}
+      strokeWidth="2.4"
+      strokeLinecap="round"
       role={title ? 'img' : undefined}
       aria-hidden={title ? undefined : true}
       aria-label={title}
     >
-      <path d={SPARK_PATH} />
+      <path d="M16.27 3.24A9.75 9.75 0 1 0 21.37 9.31" />
+      <path d="M8 13.4c2.2 2.9 5.8 2.9 8 0" />
+      <circle cx="19.47" cy="5.73" r="1.9" fill={color} stroke="none" />
     </svg>
   );
 }
@@ -37,7 +41,7 @@ export function ArrowIcon({ className = '' }) {
 export function Logo({ onClick, light = false }) {
   return (
     <button type="button" className={`ml-logo ${light ? 'is-light' : ''}`} onClick={onClick} aria-label="MoodLens home">
-      <SparkMark className="ml-logo-mark" color="var(--accent-1)" />
+      <LogoMark className="ml-logo-mark" color="var(--accent-1)" />
       <span>MoodLens</span>
     </button>
   );

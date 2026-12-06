@@ -373,7 +373,10 @@ html.scroll-locked {
 .ml-loader-mark {
   width: 3rem;
   height: 3rem;
-  animation: ml-spin 3.2s linear infinite;
+  animation: ml-breathe 2.4s ease-in-out infinite;
+}
+@keyframes ml-breathe {
+  50% { transform: scale(0.9); opacity: 0.75; }
 }
 .ml-loader-tagline {
   font-size: 1rem;
@@ -401,9 +404,6 @@ html.scroll-locked {
   color: var(--ml-muted);
 }
 
-@keyframes ml-spin {
-  to { transform: rotate(360deg); }
-}
 
 /* --------------------------------------------------------------------------
    Header and menu
@@ -420,7 +420,7 @@ html.scroll-locked {
     box-shadow 0.35s var(--ease-hover);
 }
 .ml-header.is-solid {
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 1px 0 var(--ml-line);
@@ -890,9 +890,17 @@ html.scroll-locked {
    Sections
    -------------------------------------------------------------------------- */
 
+.ml-section,
+.ml-band,
+.ml-hero {
+  scroll-margin-top: 5rem;
+}
 .ml-section {
   padding-top: 5rem;
   padding-bottom: 0;
+}
+.app-shell {
+  overflow-x: clip;
 }
 .ml-section-head {
   display: flex;
@@ -942,20 +950,22 @@ html.scroll-locked {
   position: relative;
 }
 .ml-about-mark {
+  display: none;
   position: absolute;
-  top: 2rem;
-  right: -6rem;
-  width: 30rem;
-  height: 30rem;
-  color: var(--ml-surface);
+  top: 0;
+  right: var(--shell-pad);
+  width: 13rem;
+  height: 13rem;
+  color: var(--ml-surface-2);
+  opacity: 0.7;
   pointer-events: none;
 }
 .ml-about-statement {
-  max-width: 64rem;
-  margin: 1.5rem 0 3rem;
-  font-size: 1.75rem;
+  max-width: 58rem;
+  margin: 1.25rem 0 2.5rem;
+  font-size: 1.625rem;
   font-weight: 500;
-  line-height: 1.18;
+  line-height: 1.2;
   letter-spacing: -0.03em;
 }
 .ml-about-foot {
@@ -975,25 +985,32 @@ html.scroll-locked {
 }
 
 @media (min-width: 640px) {
-  .ml-about-statement { font-size: 3rem; }
+  .ml-about-statement { font-size: 2.25rem; }
+}
+@media (min-width: 1025px) {
+  .ml-about-statement { font-size: 2.25rem; }
+  .ml-about-mark { display: block; }
 }
 
 /* Band */
 .ml-band {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  padding-top: 5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 4rem;
 }
 .ml-band-tile {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 6rem;
+  flex: 0 0 auto;
+  height: 3rem;
+  padding: 0 1rem;
   border-radius: var(--r-pill);
-  font-size: 1.75rem;
+  font-size: 0.9375rem;
   font-weight: 500;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 .ml-band-tile.ml-reveal.is-in {
   transition:
@@ -1012,26 +1029,34 @@ html.scroll-locked {
   color: #ffffff;
 }
 .ml-band-tile.is-ghost {
+  background: #ffffff;
   border: 1px solid var(--ml-line);
 }
+.ml-band-tile.is-dark {
+  padding: 0 0.875rem;
+}
 .ml-band-arrow {
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 1rem;
+  height: 1rem;
   transform: rotate(45deg);
 }
 
 @media (min-width: 640px) {
   .ml-band {
-    grid-template-columns: 1.2fr 1.2fr 0.8fr 1.4fr;
-    padding-top: 7.5rem;
+    gap: 0.75rem;
+    padding-top: 5rem;
   }
   .ml-band-tile {
-    height: 10rem;
-    font-size: 3.5rem;
+    height: 4.75rem;
+    padding: 0 2.75rem;
+    font-size: 1.75rem;
+  }
+  .ml-band-tile.is-dark {
+    padding: 0 2rem;
   }
   .ml-band-arrow {
-    width: 3.5rem;
-    height: 3.5rem;
+    width: 1.75rem;
+    height: 1.75rem;
   }
 }
 
@@ -1595,14 +1620,14 @@ html.scroll-locked {
   .ml-pill:hover { transform: scale(1.04); }
   .ml-pill:hover .ml-pill-badge svg { transform: translate(2px, -2px); }
   .ml-link:hover { opacity: 1; transform: translateX(4px); }
-  .ml-logo:hover .ml-logo-mark { transform: rotate(90deg); }
+  .ml-logo:hover .ml-logo-mark { transform: scale(1.08); }
   .ml-header-link:not(.is-current):hover { background: rgba(17, 17, 17, 0.07); }
   .ml-menu-btn:hover { transform: scale(1.04); }
   .ml-menu-item:hover { color: var(--accent-1); }
   .ml-carousel-arrows button:hover { background: var(--ml-ink); color: #ffffff; }
   .ml-band-tile.ml-reveal.is-in:hover { transform: scale(1.03); }
   .ml-card:hover .ml-card-badge { transform: rotate(45deg); }
-  .ml-card:hover .ml-card-mark { transform: translate(-50%, -62%) rotate(45deg) scale(1.08); color: rgba(207, 128, 71, 0.16); }
+  .ml-card:hover .ml-card-mark { transform: translate(-50%, -62%) scale(1.08); color: rgba(207, 128, 71, 0.16); }
   .ml-row:hover { background: var(--ml-surface); border-radius: var(--r-card-sm); }
   .ml-row:hover .ml-row-badge { transform: none; opacity: 1; }
   .ml-studio-tab:not(.is-active):hover { background: rgba(17, 17, 17, 0.07); }

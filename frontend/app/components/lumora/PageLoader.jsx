@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { startScroll, stopScroll } from '../../lib/scroll';
-import { SparkMark } from './ui';
+import { LogoMark } from './ui';
 
 const COUNT_MS = 1300;
 const SLIDE_MS = 900;
@@ -55,7 +55,7 @@ export default function PageLoader({ onReady }) {
     <div className={`ml-loader ${leaving ? 'is-leaving' : ''}`} role="status" aria-live="polite" aria-label={`Loading ${count}%`}>
       <div className="ml-loader-inner">
         <div className="ml-loader-brand">
-          <SparkMark className="ml-loader-mark" color="#cf8047" />
+          <LogoMark className="ml-loader-mark" color="#cf8047" />
           <span>MoodLens</span>
         </div>
         <p className="ml-loader-tagline">Reading emotion through every signal.</p>

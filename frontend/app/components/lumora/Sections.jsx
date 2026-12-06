@@ -10,7 +10,7 @@ import {
   LineReveal,
   PillButton,
   Reveal,
-  SparkMark,
+  LogoMark,
   TagChip,
   WordReveal,
 } from './ui';
@@ -21,13 +21,13 @@ export const MELD_URL = 'https://affective-meld.github.io/';
 export function About() {
   return (
     <section id="about" className="ml-section ml-about">
-      <SparkMark className="ml-about-mark" color="currentColor" />
       <div className="ml-shell">
+        <LogoMark className="ml-about-mark" color="currentColor" />
         <Eyebrow>About MoodLens</Eyebrow>
         <WordReveal
           className="ml-about-statement"
-          text="MoodLens reads a scene the way people do. It listens to the dialogue, hears the voice and watches the face, then fuses all three into one emotion for every moment."
-          muted="And it shows its working: which words, which tone and which part of the face led to each result."
+          text="MoodLens understands human emotion by combining words, voice and facial expression,"
+          muted="revealing not just what people feel, but why."
         />
         <Reveal className="ml-about-foot">
           <div className="ml-about-links">
@@ -98,7 +98,7 @@ export function FeatureCards({ onNavigate, onLoadDemo }) {
           <Reveal key={card.title} as="article" className="ml-card" delay={i * 80}>
             <button type="button" className="ml-card-hit" onClick={card.action} aria-label={card.label} />
             <span className="ml-card-badge" aria-hidden="true"><ArrowIcon /></span>
-            <SparkMark className="ml-card-mark" color="currentColor" />
+            <LogoMark className="ml-card-mark" color="currentColor" />
             <div className="ml-card-body">
               <h3>{card.title}</h3>
               <p>{card.text}</p>

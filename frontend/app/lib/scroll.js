@@ -47,6 +47,7 @@ export function startScroll(owner = 'default') {
 
 export function scrollToTarget(target, options = {}) {
   if (lenis) {
+    // Sections carry scroll-margin-top, which Lenis honours, so they land below the fixed header
     lenis.scrollTo(target, { offset: 0, duration: 1.2, ...options });
     return;
   }
