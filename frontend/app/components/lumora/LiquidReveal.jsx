@@ -6,6 +6,12 @@ const BRUSH_RADIUS = 143;
 const DECAY = 0.016;
 const MAX_STEPS = 60;
 const IDLE_CLEAR_FRAMES = 120;
+// Warm burnt-orange glow that travels with the trail
+const GLOW_RADIUS = BRUSH_RADIUS * 1.35;
+const GLOW_CORE = 'rgba(207,128,71,0.55)';
+const GLOW_MID = 'rgba(177,95,44,0.28)';
+const GLOW_TINT = 0.32;
+const GLOW_HAZE = 0.85;
 
 const KEYWORDS = { left: 0, top: 0, center: 0.5, right: 1, bottom: 1 };
 
@@ -47,6 +53,8 @@ export default function LiquidReveal({ baseSrc, revealSrc, alt = '', className =
     const ctx = canvas.getContext('2d');
     const mask = document.createElement('canvas');
     const mctx = mask.getContext('2d');
+    const glow = document.createElement('canvas');
+    const gctx = glow.getContext('2d');
     const image = new Image();
     image.crossOrigin = 'anonymous';
     image.decoding = 'async';
@@ -67,7 +75,7 @@ export default function LiquidReveal({ baseSrc, revealSrc, alt = '', className =
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = rect.width;
       height = rect.height;
-      for (const c of [canvas, mask]) {
+      for (const c of [canvas, mask, glow]) {
         c.width = Math.round(width * dpr);
         c.height = Math.round(height * dpr);
       }
@@ -75,6 +83,7 @@ export default function LiquidReveal({ baseSrc, revealSrc, alt = '', className =
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (baseRef.current) position = readPosition(baseRef.current);
     };
 
@@ -87,6 +96,15 @@ export default function LiquidReveal({ baseSrc, revealSrc, alt = '', className =
       mctx.beginPath();
       mctx.arc(x, y, BRUSH_RADIUS, 0, Math.PI * 2);
       mctx.fill();
+
+      const h = gctx.createRadialGradient(x, y, 0, x, y, GLOW_RADIUS);
+      h.addColorStop(0, GLOW_CORE);
+      h.addColorStop(0.5, GLOW_MID);
+      h.addColorStop(1, 'rgba(177,95,44,0)');
+      gctx.fillStyle = h;
+      gctx.beginPath();
+      gctx.arc(x, y, GLOW_RADIUS, 0, Math.PI * 2);
+      gctx.fill();
     };
 
     const frame = () => {
@@ -94,16 +112,19 @@ export default function LiquidReveal({ baseSrc, revealSrc, alt = '', className =
       idle += 1;
       if (idle > IDLE_CLEAR_FRAMES) {
         mctx.clearRect(0, 0, width, height);
+        gctx.clearRect(0, 0, width, height);
         ctx.clearRect(0, 0, width, height);
         running = false;
         last = null;
         return;
       }
       const fade = DECAY + Math.min(idle * 0.004, 0.5);
-      mctx.globalCompositeOperation = 'destination-out';
-      mctx.fillStyle = `rgba(0,0,0,${fade})`;
-      mctx.fillRect(0, 0, width, height);
-      mctx.globalCompositeOperation = 'source-over';
+      for (const c of [mctx, gctx]) {
+        c.globalCompositeOperation = 'destination-out';
+        c.fillStyle = `rgba(0,0,0,${fade})`;
+        c.fillRect(0, 0, width, height);
+        c.globalCompositeOperation = 'source-over';
+      }
 
       // Fill the gap between pointer samples so fast moves leave a solid stroke
       while (pending.length) {
@@ -128,8 +149,16 @@ export default function LiquidReveal({ baseSrc, revealSrc, alt = '', className =
         const r = coverRect(image.naturalWidth, image.naturalHeight, width, height, position);
         ctx.globalCompositeOperation = 'source-in';
         ctx.drawImage(image, r.x, r.y, r.w, r.h);
-        ctx.globalCompositeOperation = 'source-over';
       }
+      // Tint the revealed pixels a little, then let the glow spill past the soft edge as a haze
+      ctx.globalCompositeOperation = 'source-atop';
+      ctx.globalAlpha = GLOW_TINT;
+      ctx.drawImage(glow, 0, 0, width, height);
+      ctx.globalCompositeOperation = 'destination-over';
+      ctx.globalAlpha = GLOW_HAZE;
+      ctx.drawImage(glow, 0, 0, width, height);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
       raf = requestAnimationFrame(frame);
     };
 
