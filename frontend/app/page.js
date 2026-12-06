@@ -7,6 +7,7 @@ import PageLoader from './components/lumora/PageLoader';
 import SiteHeader from './components/lumora/SiteHeader';
 import SiteFooter from './components/lumora/SiteFooter';
 import StudioBar from './components/lumora/StudioBar';
+import EmotionSearch, { EmotionSearchHome } from './components/lumora/EmotionSearch';
 import Hero from './components/lumora/Hero';
 import { About, Band, FeatureCards, Library, ServiceRows, StatsPanel } from './components/lumora/Sections';
 import { ReadyContext } from './components/lumora/ui';
@@ -667,6 +668,13 @@ export default function Home() {
     setActiveScreen(target);
   }, []);
 
+  // Search by emotion ("sad videos"); a search from the home page opens Discover
+  const [emotionSearch, setEmotionSearch] = useState(null);
+  const handleEmotionSearch = useCallback((query) => {
+    setEmotionSearch({ query, nonce: Date.now() });
+    setActiveScreen('discovery');
+  }, []);
+
   useEffect(() => {
     if (!pendingAnchor || activeScreen !== 'landing') return undefined;
     const id = setTimeout(() => {
@@ -1106,6 +1114,7 @@ export default function Home() {
           <Hero onNavigate={navigate} apiHealth={apiHealth} />
           <About />
           <Band />
+          <EmotionSearchHome onSearch={handleEmotionSearch} />
           <FeatureCards onNavigate={navigate} onLoadDemo={handleLoadDemo} />
           <ServiceRows onNavigate={navigate} hasResult={Boolean(clipResult)} />
           <StatsPanel />
@@ -1121,6 +1130,17 @@ export default function Home() {
       {/* ========================================================= */}
       {/* SCREEN 2: MOVIE SCENE DISCOVERY                           */}
       {/* ========================================================= */}
+      {activeScreen === 'discovery' && (
+        <EmotionSearch
+          request={emotionSearch}
+          onRequest={handleEmotionSearch}
+          onAnalyze={(scene) => handleSelectSceneForAnalysis(scene, true)}
+          analyzingUrl={analyzingVideoId}
+          analysisProgress={analysisProgress}
+          analysisStage={analysisStage}
+        />
+      )}
+
       {activeScreen === 'discovery' && (
         <SceneDiscovery
           sceneResults={sceneResults}

@@ -44,6 +44,7 @@ from ml.multilingual.speech_processor import MultilingualSpeechProcessor
 from ml.multilingual.translator import IndicTranslator
 from backend.services.video_multilingual_analyzer import MultilingualVideoAnalyzer
 from backend.services.serp_scene_service import SerpMovieSceneService
+from backend.services.emotion_search import search_by_emotion, MAX_LIMIT as EMOTION_SEARCH_MAX
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
@@ -453,6 +454,17 @@ def search_movie_scenes(
 def get_featured_scenes():
     """Returns curated featured movie scenes across English, Hindi, Malayalam, and Tamil."""
     return SerpMovieSceneService.get_featured_scenes()
+
+
+@app.get("/api/search/emotion")
+def search_videos_by_emotion(q: str = "", limit: int = 12):
+    """YouTube search by feeling: "sad videos" returns videos ranked by how sad their title and description read."""
+    query = q.strip()
+    if not query:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Type what you want to watch, e.g. \"sad videos\".")
+    if len(query) > 200:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Search text is too long (200 characters at most).")
+    return search_by_emotion(query, max(1, min(limit, EMOTION_SEARCH_MAX)))
 
 
 @app.post("/api/scenes/analyze-clip")
