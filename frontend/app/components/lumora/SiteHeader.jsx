@@ -6,8 +6,8 @@ import { Logo, PillButton, useLocalTime } from './ui';
 
 export const HEADER_LINKS = [
   { id: 'landing', label: 'Home' },
-  { id: 'upload', label: 'Analyze' },
   { id: 'discovery', label: 'Discover' },
+  { id: 'upload', label: 'Analyze' },
   { id: 'dashboard', label: 'Results', needsResult: true },
   { id: 'evaluation', label: 'Benchmarks' },
   { id: 'about', label: 'About' },
@@ -15,8 +15,8 @@ export const HEADER_LINKS = [
 
 const MENU_LINKS = [
   { id: 'landing', label: 'Home' },
-  { id: 'upload', label: 'Analyze a clip' },
   { id: 'discovery', label: 'Discover scenes' },
+  { id: 'upload', label: 'Analyze a clip' },
   { id: 'dashboard', label: 'Results', needsResult: true },
   { id: 'segment', label: 'Segments', needsResult: true },
   { id: 'explainability', label: 'Explainability', needsResult: true },

@@ -3,8 +3,8 @@
 import { emotionColor } from '../EmotionUI';
 
 const TABS = [
-  { id: 'upload', label: 'Analyze' },
   { id: 'discovery', label: 'Discover' },
+  { id: 'upload', label: 'Analyze' },
   { id: 'dashboard', label: 'Results', needsResult: true },
   { id: 'segment', label: 'Segments', needsResult: true },
   { id: 'explainability', label: 'Explainability', needsResult: true },

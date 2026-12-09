@@ -8,8 +8,8 @@ export default function SiteFooter({ onNavigate }) {
     {
       title: 'Product',
       links: [
-        { label: 'Analyze a clip', screen: 'upload' },
         { label: 'Discover scenes', screen: 'discovery' },
+        { label: 'Analyze a clip', screen: 'upload' },
         { label: 'Results', screen: 'dashboard' },
         { label: 'Benchmarks', screen: 'evaluation' },
       ],
