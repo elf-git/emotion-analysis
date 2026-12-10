@@ -118,11 +118,6 @@ class YouTubeClipDownloader:
             "socket_timeout": 8,
             "retries": 1,
             "extractor_retries": 1,
-            "extractor_args": {
-                "youtube": {
-                    "player_client": ["android", "web"]
-                }
-            },
             "progress_hooks": [_yt_hook],
         }
 
