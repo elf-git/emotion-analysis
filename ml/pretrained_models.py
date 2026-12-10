@@ -11,6 +11,7 @@ never replaced with a guessed value or treated as neutral.
 """
 import base64
 import logging
+import os
 import re
 import subprocess
 import threading
@@ -22,6 +23,11 @@ import numpy as np
 import torch
 
 logger = logging.getLogger(__name__)
+
+# Loading .bin weights otherwise starts a background thread that contacts the Hugging Face
+# Hub to request a safetensors conversion. It sends traffic on every load and can still be
+# running when Python exits.
+os.environ.setdefault("DISABLE_SAFETENSORS_CONVERSION", "1")
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CACHE_DIR = str(PROJECT_ROOT / ".model_cache")
