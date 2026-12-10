@@ -65,11 +65,18 @@ app = FastAPI(
 )
 
 # Enable CORS for Next.js frontend
+# The browser reaches the API through the Next.js proxy, so only the local frontend needs CORS.
+# Set CORS_ORIGINS (comma separated) to allow other origins. No cookies are used.
+CORS_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
+    if origin.strip()
+]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000", "*"],
-    allow_credentials=True,
-    allow_methods=["*"],
+    allow_origins=CORS_ORIGINS,
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
 
@@ -128,9 +135,10 @@ async def value_error_handler(request: Request, exc: ValueError):
 @app.exception_handler(Exception)
 async def generic_exception_handler(request: Request, exc: Exception):
     logger.error(f"Unhandled error processing {request.url.path}: {exc}", exc_info=True)
+    # The details stay in the server log; they can contain file paths and library internals
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        content={"error": "Internal Server Error", "detail": str(exc)},
+        content={"error": "Internal Server Error", "detail": "Something went wrong on the server. Please try again."},
     )
 
 
@@ -352,11 +360,16 @@ def predict_multilingual_text(request: MultilingualTextRequest):
     if not request.text or not request.text.strip():
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Input text cannot be empty.")
     try:
-        return MultilingualTextAnalyzer.analyze(
+        result = MultilingualTextAnalyzer.analyze(
             request.text,
             override_language=request.override_language,
             allow_translation=request.allow_translation,
         )
+        # A numpy array cannot be sent as JSON
+        probs = result.get("primary_probabilities")
+        if probs is not None and not isinstance(probs, list):
+            result = {**result, "primary_probabilities": [round(float(p), 4) for p in probs]}
+        return result
     except Exception as e:
         logger.error(f"Error in multilingual text analysis: {e}", exc_info=True)
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
@@ -483,9 +496,9 @@ async def analyze_full_movie_scene_clip(
     language_override: Optional[str] = Form(None),
     translate_to_english: bool = Form(True),
     include_translation: Optional[bool] = Form(None),
-    frame_sampling_interval_sec: float = Form(1.0),
-    segment_interval_sec: Optional[float] = Form(None),
-    max_segments: int = Form(25),
+    frame_sampling_interval_sec: float = Form(1.0, ge=0.25, le=10.0),
+    segment_interval_sec: Optional[float] = Form(None, ge=1.0, le=60.0),
+    max_segments: int = Form(25, ge=1, le=60),
 ):
     """
     Performs full-clip multimodal emotion analysis on an authorized uploaded movie scene:
@@ -541,21 +554,18 @@ class YouTubeAnalysisRequest(BaseModel):
     embed_url: Optional[str] = None
     language_override: Optional[str] = None
     translate_to_english: bool = True
-    frame_sampling_interval_sec: float = 1.0
-    segment_interval_sec: Optional[float] = 3.0
-    max_segments: int = 25
+    # Bounded so one request cannot ask for unlimited frames or segments
+    frame_sampling_interval_sec: float = Field(1.0, ge=0.25, le=10.0)
+    segment_interval_sec: Optional[float] = Field(3.0, ge=1.0, le=60.0)
+    max_segments: int = Field(25, ge=1, le=60)
 
 
 @app.get("/api/scenes/video-stream/{video_id}")
 def stream_cached_video(video_id: str):
     """Streams a cached YouTube video clip directly to the HTML5 video player."""
-    clean_id = YouTubeClipDownloader.clean_video_id(video_id) or video_id
-    cached_path = YouTubeClipDownloader.get_cached_video_path(clean_id)
+    cached_path = YouTubeClipDownloader.get_cached_video_path(video_id)
     if not cached_path or not os.path.exists(cached_path):
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Cached stream not found for video ID: {clean_id}",
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="This video is not available.")
     return FileResponse(cached_path, media_type="video/mp4")
 
 
