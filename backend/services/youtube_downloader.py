@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Dict, Any, Optional, Callable
 
 import yt_dlp
+from yt_dlp.utils import download_range_func
 
 logger = logging.getLogger(__name__)
 
@@ -55,6 +56,9 @@ class YouTubeClipDownloader:
     @classmethod
     def get_cached_video_path(cls, video_id: str) -> Optional[str]:
         """Returns path to cached video file if already downloaded."""
+        # Only a bare 11-character ID, so the name can never point outside the cache folder
+        if not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id or ""):
+            return None
         potential = CACHE_DIR / f"{video_id}.mp4"
         if potential.exists() and potential.stat().st_size > 10000:
             return str(potential)
@@ -100,9 +104,12 @@ class YouTubeClipDownloader:
             elif d.get("status") == "finished" and progress_callback:
                 progress_callback(100.0, "Stream download complete")
 
-        # Optimal format for AI processing: fast download, 360p resolution, using android/web client to avoid PO-Token 403
+        # A single file with picture and sound at up to 360p (the face model needs frames, so never audio-only).
+        # Only the first max_duration_sec seconds are fetched, so a long video cannot fill the disk.
+        # Certificates are always checked; HTTPS inspection is handled by the system store (see backend/main.py).
         ydl_opts = {
-            "format": "ba/b[height<=360]/best[height<=360]/best",
+            "format": "b[height<=360]/bv*[height<=360]+ba/b",
+            "download_ranges": download_range_func(None, [(0, max_duration_sec)]),
             "outtmpl": target_file,
             "quiet": True,
             "no_warnings": True,
@@ -111,7 +118,6 @@ class YouTubeClipDownloader:
             "socket_timeout": 8,
             "retries": 1,
             "extractor_retries": 1,
-            "nocheckcertificate": True,
             "extractor_args": {
                 "youtube": {
                     "player_client": ["android", "web"]
