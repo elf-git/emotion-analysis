@@ -24,6 +24,9 @@ export default function MultilingualTranscript({
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <h1 className="page-title">Transcript</h1>
+              {clipResult && !clipResult.is_live_inference && (
+                <span className="metric-badge is-warning">Scripted sample, not model output</span>
+              )}
             </div>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginTop: '4px' }}>
               What was said and when. Click a time to jump to that moment.

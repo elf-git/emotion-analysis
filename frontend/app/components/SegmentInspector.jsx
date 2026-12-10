@@ -49,7 +49,12 @@ export default function SegmentInspector({
   return (
     <div ref={root} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       <header>
-        <h1 className="page-title">Segment inspector</h1>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <h1 className="page-title">Segment inspector</h1>
+          {clipResult && !clipResult.is_live_inference && (
+            <span className="metric-badge is-warning">Scripted sample, not model output</span>
+          )}
+        </div>
         <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
           See what each model said for one moment of the scene.
         </p>

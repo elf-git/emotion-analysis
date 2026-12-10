@@ -23,6 +23,9 @@ export default function ExplainabilitySuite({ clipResult, activeSegmentIndex }) 
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <h1 className="page-title">Explainability</h1>
+              {!clipResult.is_live_inference && (
+                <span className="metric-badge is-warning">Scripted sample, not model output</span>
+              )}
             </div>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginTop: '4px' }}>
               Why segment {currentSeg.segment_index + 1} ({currentSeg.timestamp_label}) got this result.
@@ -73,7 +76,7 @@ export default function ExplainabilitySuite({ clipResult, activeSegmentIndex }) 
           </div>
 
           <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', lineHeight: 1.5, background: 'var(--bg-inset)', border: '1px solid var(--line)', padding: '10px 12px', borderRadius: 'var(--radius-sm)' }}>
-            Calculated from the gradient of the predicted emotion score with respect to the patch tokens of the last transformer block.
+            Calculated from the gradient of the predicted emotion score with respect to the patch tokens that enter the ViT&apos;s last transformer block.
           </div>
         </div>
 
