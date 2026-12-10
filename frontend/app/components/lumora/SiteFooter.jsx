@@ -61,7 +61,6 @@ export default function SiteFooter({ onNavigate }) {
 
         <div className="ml-footer-legal">
           <span>© 2026 MoodLens</span>
-          <span>An M.Sc. project in explainable multimodal emotion recognition.</span>
         </div>
       </div>
       <div className="ml-footer-watermark" aria-hidden="true">MOODLENS</div>
