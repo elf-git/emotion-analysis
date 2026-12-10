@@ -60,7 +60,7 @@ export default function SceneDiscovery({
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '18px' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <h1 className="page-title">Scene discovery</h1>
+              <h2 className="page-title is-sub">Scene discovery</h2>
               <span className="metric-badge">
                 YouTube Index
               </span>

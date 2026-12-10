@@ -119,7 +119,7 @@ export default function SceneDashboard({
 
   return (
     <div ref={root} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      <header className="scene-header">
+      <header className="scene-header ml-panel-ink">
         <div style={{ minWidth: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
             <span className="metric-badge">{scene_metadata.detected_language || 'Multilingual'}</span>

@@ -185,17 +185,17 @@ export default function EmotionSearch({ request, onRequest, onAnalyze, analyzing
 
   return (
     <section className="ml-es" aria-labelledby="emotion-search-heading">
-      <div className="ml-es-head">
+      <div className="ml-es-head ml-panel-ink">
         <h1 id="emotion-search-heading" className="page-title">Search by emotion</h1>
         <p>Type what you want to watch. Results come from YouTube and are ranked by how strongly their title and description read as that emotion.</p>
+        <EmotionSearchBar
+          key={requestKey || 'empty'}
+          initialQuery={query}
+          activeEmotion={status !== 'idle' ? data?.emotion : null}
+          onSearch={onRequest}
+          busy={status === 'loading'}
+        />
       </div>
-      <EmotionSearchBar
-        key={requestKey || 'empty'}
-        initialQuery={query}
-        activeEmotion={status !== 'idle' ? data?.emotion : null}
-        onSearch={onRequest}
-        busy={status === 'loading'}
-      />
 
       {status === 'done' && data && (
         <p className="ml-es-summary" aria-live="polite">

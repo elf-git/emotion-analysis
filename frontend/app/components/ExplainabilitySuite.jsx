@@ -163,18 +163,11 @@ export default function ExplainabilitySuite({ clipResult, activeSegmentIndex }) 
       </div>
 
       {/* Model Limitations & Ethics Advisory */}
-      <div
-        className="cinema-card"
-        style={{
-          padding: '18px 22px',
-          background: 'var(--surface)',
-          border: '1px solid var(--line)',
-        }}
-      >
-        <h4 style={{ fontSize: '0.88rem', fontWeight: '600', color: 'var(--text-primary)', marginBottom: '4px' }}>
+      <div className="ml-panel-ink" style={{ padding: '1.5rem 1.75rem' }}>
+        <h4 className="section-title" style={{ marginBottom: '6px' }}>
           Limits of these explanations
         </h4>
-        <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+        <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: 1.6, maxWidth: '64rem' }}>
           Linguistic emotion predictions are evaluated within conversational context. Sarcasm, regional idiomatic phrases, 
           and dramatic theatrical performances may produce discrepancies between spoken transcript sentiment and acoustic/facial dynamics. 
           Fusion uses fixed weights, and the support bars show how much each modality backed the final prediction.
