@@ -152,7 +152,7 @@ def test_search_failure_falls_back_to_playable_curated_scenes(monkeypatch):
     monkeypatch.setattr(emotion_search, "fetch_candidates", broken)
     data = search_by_emotion("funny videos")
     assert data["source"] == "curated"
-    assert "network is down" in data["message"]
+    assert "curated" in data["message"] and "network is down" not in data["message"]
     assert data["results"], "the fallback should still show something"
     assert {r["id"] for r in data["results"]} <= emotion_search.VERIFIED_SCENE_IDS
     assert data["results"][0]["emotion"] == "joy"

@@ -420,9 +420,8 @@ html.scroll-locked {
     box-shadow 0.35s var(--ease-hover);
 }
 .ml-header.is-solid {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  /* Opaque, so the page (e.g. the tool tab bar) never shows through when it scrolls under */
+  background: #ffffff;
   box-shadow: 0 1px 0 var(--ml-line);
 }
 .ml-header-inner {

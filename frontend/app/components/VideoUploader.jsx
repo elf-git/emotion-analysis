@@ -123,9 +123,11 @@ export default function VideoUploader({
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2px' }}>
-                    <span className="metric-badge">
-                      {selectedScene.language_name || selectedScene.language_code?.toUpperCase() || 'HINDI'}
-                    </span>
+                    {(selectedScene.language_name || selectedScene.language_code) && (
+                      <span className="metric-badge">
+                        {selectedScene.language_name || selectedScene.language_code.toUpperCase()}
+                      </span>
+                    )}
                     <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
                       {selectedScene.movie_name || selectedScene.channel_name || 'Selected Movie Scene'}
                     </span>

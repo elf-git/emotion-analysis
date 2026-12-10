@@ -319,7 +319,7 @@ def search_by_emotion(query: str, limit: int = DEFAULT_LIMIT) -> Dict[str, Any]:
     except SearchUnavailable as exc:
         logger.warning(f"Emotion search fell back to curated scenes: {exc}")
         response["source"] = "curated"
-        response["message"] = f"Live YouTube search is unavailable right now ({exc}). Showing curated scenes instead."
+        response["message"] = "Live YouTube search isn't reachable right now, so here are some curated scenes instead."
         response["results"] = curated_results(emotion, limit)
     response["took_ms"] = int((time.time() - started) * 1000)
     return response

@@ -675,6 +675,28 @@ export default function Home() {
     setActiveScreen('discovery');
   }, []);
 
+  // Browser back and forward move between screens. Each screen change adds a history entry;
+  // the Discover entry keeps the search in the address (?q=sad).
+  const emotionQuery = emotionSearch?.query || '';
+  useEffect(() => {
+    const url = activeScreen === 'discovery' && emotionQuery ? `/?q=${encodeURIComponent(emotionQuery)}` : '/';
+    const current = window.history.state?.screen;
+    if (!current || current === activeScreen) {
+      window.history.replaceState({ ...window.history.state, screen: activeScreen }, '', url);
+    } else {
+      window.history.pushState({ screen: activeScreen }, '', url);
+    }
+  }, [activeScreen, emotionQuery]);
+
+  useEffect(() => {
+    const onPop = (event) => {
+      const screen = event.state?.screen;
+      if (screen) setActiveScreen(screen);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
   useEffect(() => {
     if (!pendingAnchor || activeScreen !== 'landing') return undefined;
     const id = setTimeout(() => {
@@ -1065,6 +1087,8 @@ export default function Home() {
     if (targetUrl) {
       setSelectedYouTubeUrl(targetUrl);
       if (triggerAnalysis) {
+        // The analysis runs on the Analyze page, which shows its progress
+        setActiveScreen('upload');
         handleAnalyzeYouTube(targetUrl, scene);
       }
     } else {

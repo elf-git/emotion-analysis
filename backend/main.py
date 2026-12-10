@@ -22,6 +22,15 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+# Use the operating system's certificate store for HTTPS. Antivirus HTTPS inspection
+# (e.g. Sophos) signs sites with its own root, which only the system store trusts.
+try:
+    import truststore
+
+    truststore.inject_into_ssl()
+except ImportError:
+    pass
+
 # Load .env environment variables securely
 load_dotenv(PROJECT_ROOT / ".env")
 
