@@ -1,0 +1,870 @@
+/* ==========================================================================
+   MoodLens design system, layer 2.
+   Loaded after lumora.css. Sets the type pairing, the colour tokens and the
+   surfaces shared by every screen. Text tokens meet WCAG AA (4.5:1) on the
+   surface they are used on; the ratios are noted next to each.
+   ========================================================================== */
+
+:root {
+  /* Type: Plus Jakarta Sans for headings, Geist for text, Geist Mono for figures */
+  --font-display: var(--font-jakarta), 'Segoe UI', system-ui, sans-serif;
+  --font-main: var(--font-geist), 'Segoe UI', system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), 'Cascadia Mono', Consolas, monospace;
+  --font-indic: 'Noto Sans Devanagari', 'Noto Sans Malayalam', 'Noto Sans Tamil', var(--font-main);
+
+  /* Light surfaces */
+  --ml-canvas: #f5f4f1;          /* page background of the analysis screens */
+  --ml-bg: #ffffff;
+  --ml-surface: #f1efeb;         /* inset fields, pills */
+  --ml-surface-2: #e7e4de;       /* hover, pressed */
+  --ml-line: #e4e1db;
+  --line-soft: #eeece7;
+  --line-strong: #d2cec6;
+
+  /* Ink (dark) surfaces */
+  --ml-ink: #0e0e10;
+  --ink-2: #17171a;
+  --ink-3: #222226;
+  --ink-line: rgba(255, 255, 255, 0.1);
+  --on-ink: #f5f4f1;
+  --on-ink-2: #c9c6bf;           /* 11.4:1 on --ml-ink */
+  --on-ink-3: #a19e97;           /* 7.4:1 on --ml-ink */
+
+  /* Text on light */
+  --ml-fg: #121212;
+  --text-primary: #121212;       /* 18:1 on white */
+  --text-soft: #2a2927;
+  --text-secondary: #4a4844;     /* 9:1 on white, 7.6:1 on canvas */
+  --text-muted: #65625c;         /* 5.9:1 on white, 5.1:1 on --ml-surface */
+  --text-faint: #76736c;         /* 4.6:1 on white: smallest readable tone */
+  --ml-muted: #65625c;
+  --ml-subtle: #b9b5ad;          /* borders and decoration only, never text */
+
+  /* Accent: the MoodLens orange */
+  --accent: #b15f2c;             /* 4.6:1 on white */
+  --accent-ink: #8f4a1f;         /* 6.6:1 on white, for accent text */
+  --accent-soft: #f8ece3;
+  --accent-line: #ebcfbb;
+
+  /* Status */
+  --good: #1f7a4d;
+  --good-soft: #e8f4ee;
+  --warn: #8a5a00;               /* 6.1:1 on --warn-soft */
+  --warn-soft: #fdf4e1;
+  --warn-line: #efd9a6;
+  --danger: #b42318;             /* 6.5:1 on white, 5.9:1 on --danger-soft */
+  --danger-soft: #fdf0ee;
+  --danger-line: #f2c3bc;
+
+  /* Emotion colours for text on light surfaces (the bright ones stay for swatches) */
+  --emo-neutral-ink: #55607a;
+  --emo-surprise-ink: #036a9e;
+  --emo-fear-ink: #7c2ac4;
+  --emo-sadness-ink: #1d4fd6;
+  --emo-joy-ink: #8a5a00;
+  --emo-disgust-ink: #0b7356;
+  --emo-anger-ink: #c0262d;
+
+  --mod-text: #121212;
+  --mod-voice: #b15f2c;
+  --mod-face: #a9a59c;
+
+  --shadow-xs: 0 1px 2px rgba(17, 15, 12, 0.05);
+  --shadow-sm: 0 1px 2px rgba(17, 15, 12, 0.04), 0 4px 14px rgba(17, 15, 12, 0.05);
+  --shadow-md: 0 2px 4px rgba(17, 15, 12, 0.04), 0 14px 36px rgba(17, 15, 12, 0.09);
+
+  --r-card: 1.5rem;
+  --r-card-sm: 1rem;
+  --r-control: 0.75rem;
+  --radius-sm: 0.75rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
+}
+
+body {
+  font-family: var(--font-main);
+  font-feature-settings: 'ss01' 0;
+  text-rendering: optimizeLegibility;
+}
+
+/* --------------------------------------------------------------------------
+   Type scale
+   -------------------------------------------------------------------------- */
+
+.ml-hero-title,
+.ml-h2,
+.ml-footer-title,
+.ml-menu-label,
+.ml-loader-brand,
+.ml-about-statement,
+.ml-card-body h3,
+.ml-row-title,
+.ml-carousel-body h3,
+.ml-band-tile,
+.page-title,
+.dominant-word,
+.rank-card h3,
+.row-title {
+  font-family: var(--font-display);
+}
+
+.ml-hero-title { font-weight: 600; letter-spacing: -0.045em; }
+.ml-h2 { font-weight: 600; letter-spacing: -0.04em; line-height: 1.02; }
+.ml-footer-title { font-weight: 600; letter-spacing: -0.045em; }
+.ml-menu-label { font-weight: 600; letter-spacing: -0.04em; }
+.ml-about-statement { font-weight: 500; letter-spacing: -0.03em; line-height: 1.25; }
+.ml-card-body h3 { font-weight: 600; letter-spacing: -0.03em; }
+.ml-row-title { font-weight: 500; letter-spacing: -0.025em; }
+
+.ml-stat-value,
+.scene-stat-value,
+.metric-tile-value,
+.font-mono,
+.ml-tabular {
+  font-variant-numeric: tabular-nums;
+}
+.ml-stat-value {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+}
+.font-mono {
+  font-family: var(--font-mono);
+  letter-spacing: -0.01em;
+}
+
+/* Page headings on the analysis screens */
+.page-title {
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  color: var(--text-primary);
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+.eyebrow {
+  font-family: var(--font-main);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+@media (max-width: 640px) {
+  .page-title { font-size: 2rem; }
+}
+
+/* --------------------------------------------------------------------------
+   Analysis screens: tinted canvas, white cards
+   -------------------------------------------------------------------------- */
+
+.app-shell.is-studio {
+  background: var(--ml-canvas);
+}
+.app-shell.is-studio .ml-header.is-solid {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: saturate(1.4) blur(12px);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+}
+
+.ml-studio-tabs {
+  border: 1px solid var(--ml-line);
+  background: #ffffff;
+  box-shadow: var(--shadow-xs);
+}
+.ml-studio-tab {
+  color: var(--text-secondary);
+  transition:
+    background-color 0.25s var(--ease-hover),
+    color 0.25s var(--ease-hover);
+}
+.ml-studio-tab:hover {
+  color: var(--text-primary);
+}
+.ml-studio-tab.is-active {
+  background: var(--ml-ink);
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.cinema-card {
+  background: #ffffff;
+  border: 1px solid var(--ml-line);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-sm);
+}
+.cinema-card-interactive {
+  transition: border-color 0.25s var(--ease-hover), box-shadow 0.25s var(--ease-hover);
+}
+.cinema-card-interactive:hover {
+  background: #ffffff;
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.empty-state {
+  border: 1px dashed var(--line-strong);
+  background: #ffffff;
+}
+.empty-state p {
+  color: var(--text-secondary);
+}
+
+/* Badges */
+.metric-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--ml-line);
+  border-radius: var(--r-pill);
+  background: #ffffff;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.metric-badge.is-warning {
+  border-color: var(--warn-line);
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.metric-badge.is-accent {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.metric-badge.is-danger {
+  border-color: var(--danger-line);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* Buttons */
+.cinema-btn-primary,
+.cinema-btn-secondary {
+  font-family: var(--font-main);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+.cinema-btn-primary {
+  background: var(--ml-ink);
+  border: 1px solid var(--ml-ink);
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.cinema-btn-primary:hover:not(:disabled) {
+  background: var(--ink-3);
+  border-color: var(--ink-3);
+}
+.cinema-btn-primary:disabled,
+.cinema-btn-secondary:disabled {
+  background: var(--ml-surface-2);
+  border-color: var(--ml-surface-2);
+  color: var(--text-muted);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.cinema-btn-secondary {
+  background: #ffffff;
+  border: 1px solid var(--line-strong);
+  color: var(--text-primary);
+}
+.cinema-btn-secondary:hover:not(:disabled),
+.cinema-btn-secondary.active {
+  background: var(--ml-surface);
+  border-color: var(--line-strong);
+}
+
+/* Fields */
+.cinema-input,
+.cinema-select {
+  border: 1px solid var(--ml-line);
+  background-color: var(--ml-surface);
+  color: var(--text-primary);
+  transition: border-color 0.2s var(--ease-hover), background-color 0.2s var(--ease-hover), box-shadow 0.2s var(--ease-hover);
+}
+.cinema-input::placeholder {
+  color: var(--text-faint);
+}
+.cinema-input:hover,
+.cinema-select:hover {
+  border-color: var(--line-strong);
+}
+.cinema-input:focus,
+.cinema-select:focus {
+  outline: none;
+  border-color: var(--accent);
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(177, 95, 44, 0.16);
+}
+
+.segmented {
+  border: 1px solid var(--ml-line);
+  background: var(--ml-surface);
+}
+
+/* Library tiles: dark text reads on every emotion colour */
+.tile-badge {
+  color: var(--ml-ink);
+  font-weight: 600;
+}
+.tile-tag {
+  background: rgba(0, 0, 0, 0.72);
+  color: #ffffff;
+  font-weight: 600;
+}
+.tile-meta {
+  color: var(--text-muted);
+}
+
+/* Emotion flow arrows were near-invisible */
+.flow-arrow {
+  color: var(--text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Ink panels: the dark surfaces used for headline moments
+   -------------------------------------------------------------------------- */
+
+.ml-panel-ink {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-card);
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(177, 95, 44, 0.16) 0%, rgba(177, 95, 44, 0) 55%),
+    var(--ml-ink);
+  color: var(--on-ink);
+  --text-primary: var(--on-ink);
+  --text-soft: var(--on-ink);
+  --text-secondary: var(--on-ink-2);
+  --text-muted: var(--on-ink-3);
+  --text-faint: var(--on-ink-3);
+  --ml-fg: var(--on-ink);
+  --ml-muted: var(--on-ink-3);
+  --ml-line: var(--ink-line);
+  --line-strong: rgba(255, 255, 255, 0.18);
+}
+.ml-panel-ink .metric-badge {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--on-ink-2);
+}
+.ml-panel-ink .metric-badge.is-warning {
+  border-color: rgba(251, 191, 36, 0.35);
+  background: rgba(251, 191, 36, 0.1);
+  color: #fcd34d;               /* 12:1 on ink */
+}
+
+/* Results: the scene header becomes an ink panel, where the bright emotion
+   colours read well (anger on white was 2.8:1) */
+.scene-header {
+  padding: 1.75rem 2rem;
+  border-bottom: none;
+}
+.scene-header.ml-panel-ink .dominant-word {
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+.scene-header .scene-stat-value {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+
+/* Discover: the search block is an ink panel */
+.ml-es-head.ml-panel-ink {
+  padding: 2.25rem 2.25rem 2rem;
+}
+.ml-panel-ink .ml-es-form {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.07);
+}
+.ml-panel-ink .ml-es-form:focus-within {
+  border-color: var(--accent-1);
+  background: rgba(255, 255, 255, 0.1);
+}
+.ml-panel-ink .ml-es-icon,
+.ml-panel-ink .ml-es-input::placeholder {
+  color: var(--on-ink-3);
+}
+.ml-panel-ink .ml-es-input {
+  color: var(--on-ink);
+}
+.ml-panel-ink .ml-es-submit {
+  background: var(--accent);
+  color: #ffffff;
+}
+.ml-panel-ink .ml-es-submit:disabled {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--on-ink-3);
+}
+.ml-panel-ink .ml-es-chip {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--on-ink-2);
+}
+.ml-panel-ink .ml-es-chip:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--on-ink);
+}
+
+/* Home: muted copy on dark sections reads at AA */
+.ml-footer,
+.ml-stats,
+.ml-menu {
+  --ml-muted: var(--on-ink-3);
+}
+.ml-card-body p {
+  color: var(--on-ink-2);
+}
+.ml-footer-col a,
+.ml-footer-col li {
+  color: var(--on-ink-2);
+}
+.ml-footer-col a:hover {
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   Data tables (Benchmarks)
+   -------------------------------------------------------------------------- */
+
+.ml-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--ml-line);
+  border-radius: var(--r-card-sm);
+  -webkit-overflow-scrolling: touch;
+}
+.ml-table {
+  width: 100%;
+  min-width: 46rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875rem;
+}
+.ml-table th {
+  position: sticky;
+  top: 0;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--ml-line);
+  background: var(--ml-surface);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.ml-table td {
+  padding: 0.875rem 1rem;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--text-secondary);
+  vertical-align: middle;
+}
+.ml-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.ml-table tbody tr:nth-child(even) td {
+  background: #fbfaf8;
+}
+.ml-table tbody tr {
+  transition: background-color 0.2s var(--ease-hover);
+}
+.ml-table tbody tr:hover td {
+  background: var(--accent-soft);
+}
+.ml-table .is-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.ml-table .is-strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.ml-table .row-title-cell {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+.ml-table .row-group {
+  display: inline-block;
+  margin-top: 0.125rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+.ml-table .is-best {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+/* Benchmarks */
+.bench-warning {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--danger-line);
+  border-left: 4px solid var(--danger);
+  border-radius: var(--r-card-sm);
+  background: var(--danger-soft);
+}
+.bench-warning-icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--danger);
+  color: #ffffff;
+  font-weight: 700;
+}
+.bench-warning h2 {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--danger);
+}
+.bench-warning p {
+  margin-top: 0.375rem;
+  max-width: 62rem;
+  color: #5c2a24;               /* 9.6:1 on --danger-soft */
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.bench-hero {
+  display: grid;
+  gap: 2rem;
+  padding: 2.25rem;
+}
+@media (min-width: 1024px) {
+  .bench-hero {
+    grid-template-columns: 1.2fr 1fr;
+    align-items: end;
+  }
+}
+.bench-hero .page-title {
+  font-size: 3rem;
+}
+.bench-hero-lede {
+  margin-top: 0.75rem;
+  max-width: 36rem;
+  color: var(--text-secondary);
+  font-size: 0.975rem;
+  line-height: 1.55;
+}
+.bench-claims {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.bench-claim {
+  padding: 1.125rem 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--r-card-sm);
+  background: rgba(255, 255, 255, 0.04);
+}
+.bench-claim-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--on-ink-2);
+  font-size: 0.8125rem;
+}
+.bench-claim-value {
+  margin-top: 0.75rem;
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--on-ink);
+}
+.bench-claim-value small {
+  margin-left: 0.375rem;
+  color: var(--on-ink-3);
+  font-family: var(--font-main);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.bench-tag-unverified {
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--r-pill);
+  background: rgba(248, 113, 113, 0.16);
+  color: #fca5a5;               /* 9:1 on ink */
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.bench-card {
+  padding: 1.5rem;
+}
+.bench-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.125rem;
+}
+.bench-card-head p {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.bench-grid {
+  display: grid;
+  gap: 1.25rem;
+}
+@media (min-width: 1024px) {
+  .bench-grid { grid-template-columns: 1fr 1fr; }
+}
+
+.bench-lang {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.bench-lang:first-child { padding-top: 0; }
+.bench-lang:last-child { border-bottom: none; padding-bottom: 0; }
+.bench-lang-name {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+.bench-lang-meta {
+  margin-top: 0.125rem;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+.bench-lang-score {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+.bench-lang-score small {
+  display: block;
+  color: var(--text-muted);
+  font-family: var(--font-main);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.bench-bar {
+  grid-column: 1 / -1;
+  height: 0.375rem;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--ml-surface);
+}
+.bench-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ml-ink);
+}
+.bench-bar span.is-macro {
+  background: var(--accent);
+}
+.bench-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1rem;
+  margin-top: 1rem;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+}
+.bench-legend i {
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-right: 0.375rem;
+  border-radius: 2px;
+  vertical-align: -1px;
+}
+
+/* Confusion matrix */
+.cm-wrap {
+  overflow-x: auto;
+}
+.cm {
+  width: 100%;
+  min-width: 26rem;
+  border-collapse: separate;
+  border-spacing: 3px;
+  font-size: 0.8125rem;
+}
+.cm th {
+  padding: 0.375rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  font-size: 0.75rem;
+  text-transform: capitalize;
+}
+.cm thead th {
+  text-align: center;
+}
+.cm tbody th {
+  text-align: right;
+  white-space: nowrap;
+  padding-right: 0.625rem;
+}
+.cm td {
+  height: 2.5rem;
+  border-radius: 0.375rem;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.cm td.is-diag {
+  box-shadow: inset 0 0 0 1.5px var(--ml-ink);
+  font-weight: 600;
+}
+.cm-axis {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+.cm-scale {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-top: 1rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+.cm-scale-bar {
+  flex: 1;
+  max-width: 12rem;
+  height: 0.5rem;
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, #fbf3ec 0%, #d49a6f 50%, #7a3c16 100%);
+  border: 1px solid var(--ml-line);
+}
+
+/* --------------------------------------------------------------------------
+   Motion: short, and off when the user asks for less
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .ml-studio-tab,
+  .cinema-card-interactive,
+  .ml-table tbody tr,
+  .cinema-input,
+  .cinema-select {
+    transition: none;
+  }
+}
+
+/* Results header sizes */
+.scene-header.ml-panel-ink .dominant-word { font-size: 3.5rem; }
+.scene-header.ml-panel-ink .scene-stat-value { font-size: 1.5rem; margin-top: 0.25rem; }
+.scene-header.ml-panel-ink .scene-stats { gap: 1rem 2.5rem; }
+@media (max-width: 640px) {
+  .scene-header { padding: 1.5rem; }
+  .scene-header.ml-panel-ink .dominant-word { font-size: 2.75rem; }
+  .bench-hero { padding: 1.5rem; }
+  .bench-hero .page-title { font-size: 2.25rem; }
+  .bench-claims { grid-template-columns: 1fr; }
+  .ml-es-head.ml-panel-ink { padding: 1.5rem; }
+}
+
+/* Second-level page headings */
+.page-title.is-sub {
+  font-size: 1.75rem;
+  letter-spacing: -0.03em;
+}
+
+/* Jakarta runs tight at display sizes: ease the tracking back */
+.ml-footer-title { letter-spacing: -0.035em; }
+.ml-h2 { letter-spacing: -0.035em; }
+.ml-hero-title { letter-spacing: -0.04em; }
+.page-title { letter-spacing: -0.03em; }
+.section-title { letter-spacing: -0.01em; }
+.ml-table th.is-num { font-family: var(--font-main); }
+
+/* Discover: the search bar sits inside the ink panel */
+.ml-es-head.ml-panel-ink .ml-es-bar { margin-top: 1.5rem; }
+.ml-es-head.ml-panel-ink > p { color: var(--on-ink-2); }
+.ml-panel-ink .ml-es-chip.is-active {
+  border-color: var(--on-ink);
+  background: var(--on-ink);
+  color: var(--ml-ink);
+}
+
+/* Page header: title, then a readable lede with room to breathe */
+.app-content.is-studio div:has(> .page-title) + p,
+.app-content.is-studio .page-title + p {
+  margin-top: 0.625rem !important;
+  max-width: 44rem;
+  color: var(--text-secondary) !important;
+  font-size: 1rem !important;
+  line-height: 1.55;
+}
+.app-content.is-studio .ml-panel-ink div:has(> .page-title) + p,
+.app-content.is-studio .ml-panel-ink .page-title + p {
+  color: var(--on-ink-2) !important;
+}
+.app-content.is-studio :is(div, header):has(> .page-title) {
+  align-items: center;
+}
+
+/* Transcript timestamps stay on one line */
+.app-content.is-studio button.font-mono,
+.app-content.is-studio .segment-pick .font-mono {
+  white-space: nowrap;
+}
+
+/* Accent fills that carry white text: deep enough for 4.5:1 */
+:root {
+  --accent-gradient: linear-gradient(135deg, #a85a26 0%, #7d3f15 100%);
+}
+
+/* Grid children may shrink, so wide tables scroll inside their card */
+.bench-grid > *,
+.bench-lang > div {
+  min-width: 0;
+}
+.bench-card .section-title {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .bench-card { padding: 1.125rem; }
+  .ml-table { min-width: 40rem; font-size: 0.8125rem; }
+}
+
+/* Search button before anything is typed: clearly disabled, still legible */
+.ml-es-submit:disabled {
+  opacity: 1;
+  background: var(--ml-surface-2);
+  color: var(--text-muted);
+}
+.ml-es-submit:not(:disabled):hover {
+  background: var(--ink-3);
+}
+.ml-panel-ink .ml-es-submit:not(:disabled):hover {
+  background: var(--accent-2);
+}
