@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { MOTION_OK, ScrollTrigger, gsap, useGSAP } from './lib/gsap';
 import { destroyLenis, getLenis, scrollToTarget, startLenis } from './lib/scroll';
-import { apiUrl } from './lib/api';
+import { apiFetch, apiMediaUrl } from './lib/api';
 import PageLoader from './components/lumora/PageLoader';
 import SiteHeader from './components/lumora/SiteHeader';
 import SiteFooter from './components/lumora/SiteFooter';
@@ -793,7 +793,7 @@ export default function Home() {
     // The backend can take a while to start, so keep checking until it answers
     let healthTimer;
     const checkHealth = () => {
-      fetch(apiUrl('/api/health'))
+      apiFetch('/api/health')
         .then((res) => {
           if (!res.ok) throw new Error('Backend not ready');
           return res.json();
@@ -806,12 +806,12 @@ export default function Home() {
     };
     checkHealth();
 
-    fetch(apiUrl('/api/benchmark'))
+    apiFetch('/api/benchmark')
       .then((res) => res.json())
       .then((data) => setBenchmarkData(data.benchmark || []))
       .catch(() => {});
 
-    fetch(apiUrl('/api/scenes/featured'))
+    apiFetch('/api/scenes/featured')
       .then((res) => res.json())
       .then((data) => {
         if (data.featured) {
@@ -874,7 +874,7 @@ export default function Home() {
       if (lang && lang !== 'all') params.append('language', lang);
       if (emo && emo !== 'all') params.append('emotion', emo);
 
-      const res = await fetch(apiUrl(`/api/scenes/search?${params.toString()}`));
+      const res = await apiFetch(`/api/scenes/search?${params.toString()}`);
       if (!res.ok) {
         const err = await res.json();
         throw new Error(err.detail || 'Scene search failed');
@@ -949,7 +949,7 @@ export default function Home() {
         segment_interval_sec: parseFloat(segmentDuration) || 3.0,
       };
 
-      const res = await fetch(apiUrl('/api/scenes/analyze-youtube'), {
+      const res = await apiFetch('/api/scenes/analyze-youtube', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -965,7 +965,7 @@ export default function Home() {
       setAnalysisStage('✓ Analysis complete. Finalizing timeline...');
 
       if (data.video_stream_url) {
-        setVideoPreviewUrl(apiUrl(data.video_stream_url));
+        setVideoPreviewUrl(await apiMediaUrl(data.video_stream_url));
       } else {
         setVideoPreviewUrl(null);
       }
@@ -1020,7 +1020,7 @@ export default function Home() {
       formData.append('translate_to_english', translate ? 'true' : 'false');
       formData.append('include_translation', translate ? 'true' : 'false');
 
-      const res = await fetch(apiUrl('/api/scenes/analyze-clip'), {
+      const res = await apiFetch('/api/scenes/analyze-clip', {
         method: 'POST',
         body: formData,
       });

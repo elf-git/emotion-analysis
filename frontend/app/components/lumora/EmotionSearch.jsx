@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import ProgressBar from '../ProgressBar';
 import { Eyebrow, LineReveal } from './ui';
-import { apiUrl } from '../../lib/api';
+import { apiFetch } from '../../lib/api';
 
 // The chips double as the list of emotions the search understands
 export const EMOTION_CHIPS = [
@@ -148,7 +148,7 @@ export default function EmotionSearch({ request, onRequest, onAnalyze, analyzing
   useEffect(() => {
     if (!requestKey || responseCache.has(requestKey)) return undefined;
     const controller = new AbortController();
-    fetch(apiUrl(`/api/search/emotion?q=${encodeURIComponent(query)}&limit=12`), { signal: controller.signal })
+    apiFetch(`/api/search/emotion?q=${encodeURIComponent(query)}&limit=12`, { signal: controller.signal })
       .then(async (res) => {
         const body = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(body.detail || `Search failed (status ${res.status})`);
