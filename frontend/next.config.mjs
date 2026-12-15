@@ -1,3 +1,7 @@
+// Local development proxies /api/* to the FastAPI server. In production the browser calls
+// the backend directly through NEXT_PUBLIC_API_URL (see app/lib/api.js).
+const BACKEND_URL = (process.env.BACKEND_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Hide the Next.js dev-mode badge in the corner of the page (production never shows it)
@@ -10,7 +14,7 @@ const nextConfig = {
     return [
       {
         source: '/api/:path*',
-        destination: 'http://127.0.0.1:8000/api/:path*',
+        destination: `${BACKEND_URL}/api/:path*`,
       },
     ];
   },
