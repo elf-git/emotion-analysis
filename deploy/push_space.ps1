@@ -16,5 +16,7 @@ Get-ChildItem $stage -Recurse -Directory -Filter __pycache__ | Remove-Item -Recu
 Remove-Item -Recurse -Force "$stage\backend\tests" -ErrorAction SilentlyContinue
 
 hf repo create $Space --repo-type space --space-sdk docker --exist-ok
+if ($LASTEXITCODE -ne 0) { throw "Could not create the Space $Space" }
 hf upload $Space $stage . --repo-type space --commit-message "Deploy MoodLens API"
+if ($LASTEXITCODE -ne 0) { throw "Upload to $Space failed" }
 Write-Host "Pushed. Build logs: https://huggingface.co/spaces/$Space"
