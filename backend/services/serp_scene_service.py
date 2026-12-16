@@ -419,7 +419,12 @@ class SerpMovieSceneService:
                     logger.warning(f"SerpApi returned HTTP {resp.status_code}. Using mock fallback.")
 
             except Exception as e:
-                logger.warning(f"SerpApi request failed ({e}). Falling back to curated mock scenes.")
+                logger.warning(f"SerpApi request failed ({e}). Trying yt-dlp search instead.")
+
+        # No key or SerpApi failed: live YouTube search through yt-dlp, which needs no key
+        live = cls._search_with_ytdlp(query, language, emotion, per_page)
+        if live:
+            return live
 
         # Fallback to curated realistic movie scene catalogue
         return cls._get_mock_search_results(
@@ -433,6 +438,62 @@ class SerpMovieSceneService:
             per_page=per_page,
             is_mock_fallback=True,
         )
+
+    @classmethod
+    def _search_with_ytdlp(
+        cls,
+        query: str,
+        language: Optional[str],
+        emotion: Optional[str],
+        per_page: int,
+    ) -> Optional[Dict[str, Any]]:
+        """Live YouTube results from yt-dlp's search, or None if it fails."""
+        # Imported here: emotion_search imports this module
+        from backend.services.emotion_search import (
+            SearchUnavailable, _run_with_timeout, _ytdlp_candidates, format_duration,
+        )
+
+        try:
+            candidates = _run_with_timeout(lambda: _ytdlp_candidates(query, per_page))
+        except SearchUnavailable as e:
+            logger.warning(f"yt-dlp search failed ({e}). Using curated scenes.")
+            return None
+
+        lang = (language or "en").lower()
+        if lang not in LANGUAGE_LABELS or lang == "all":
+            lang = "en"
+        items = []
+        for c in candidates:
+            if c.get("live") or "/shorts/" in (c.get("url") or ""):
+                continue
+            vid = c["id"]
+            items.append({
+                "video_id": vid,
+                "title": c.get("title") or "Movie Scene Clip",
+                "thumbnail_url": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
+                "channel_name": c.get("channel") or "YouTube",
+                "duration": format_duration(c.get("duration")) or "N/A",
+                "video_url": f"https://www.youtube.com/watch?v={vid}",
+                "embed_url": f"https://www.youtube.com/embed/{vid}",
+                "views": f"{c['views']:,}" if isinstance(c.get("views"), int) else "N/A",
+                "published_date": "",
+                "language": lang,
+                "language_code": lang,
+                "language_name": LANGUAGE_LABELS.get(lang, "English"),
+                "emotion_tag": emotion or "neutral",
+                "source": "youtube_live",
+            })
+        if not items:
+            return None
+        return {
+            "status": "success",
+            "source": "youtube_live",
+            "query": query,
+            "query_used": query,
+            "total_results": len(items),
+            "results": items,
+            "pagination": {"current_page": 1, "has_more": False},
+        }
 
     @classmethod
     def _parse_serpapi_results(

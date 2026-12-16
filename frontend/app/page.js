@@ -816,15 +816,12 @@ export default function Home() {
       .then((data) => {
         if (data.featured) {
           setFeaturedScenes(Object.values(data.featured).flat());
-          setSceneResults(data.featured);
-          setSearchMeta({
-            query_used: 'Featured Movie Scenes (Multilingual)',
-            total_results: data.total_featured,
-            source: 'curated_multilingual_archive',
-          });
         }
       })
       .catch(() => {});
+
+    // Fill Discover with live YouTube scenes; many curated sample links no longer play
+    handleSearchScenes({});
 
     return () => clearTimeout(healthTimer);
   }, []);
@@ -869,7 +866,7 @@ export default function Home() {
     try {
       const params = new URLSearchParams();
       if (movie && movie.trim()) params.append('movie', movie.trim());
-      if (scene && scene.trim()) params.append('scene', scene.trim());
+      if (scene && scene.trim()) params.append('scene_desc', scene.trim());
       if (character && character.trim()) params.append('character', character.trim());
       if (lang && lang !== 'all') params.append('language', lang);
       if (emo && emo !== 'all') params.append('emotion', emo);
